@@ -1,0 +1,13 @@
+
+fastapi[standard]
+strawberry-graphql[fastapi]
+sqlalchemy
+pymysql
+PyJWT
+pwdlib[argon2]
+python-dotenv
+streamlit
+plotly
+requests
+pytest
+httpx

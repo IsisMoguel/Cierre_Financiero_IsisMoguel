@@ -1,0 +1,62 @@
+services:
+
+  mysql:
+    image: mysql:8
+    container_name: cierre-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    container_name: cierre-api
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "${APP_PORT}:8000"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  dashboard:
+    build: .
+    container_name: cierre-dashboard
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      GRAPHQL_URL: http://api:8000/graphql
+
+    command: >
+      streamlit run dashboard/app.py
+      --server.address 0.0.0.0
+      --server.port 8501
+      --server.headless true
+
+    ports:
+      - "8501:8501"
+
+    depends_on:
+      - api
+
+volumes:
+  mysql_data:
